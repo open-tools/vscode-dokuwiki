@@ -1,0 +1,9 @@
+Plain: {{wiki:dokuwiki-128.png}}
+Sized: {{wiki:dokuwiki-128.png?50}} {{wiki:dokuwiki-128.png?200x50}} {{wiki:dokuwiki-128.png?0x40}}
+Aligned: {{ wiki:dokuwiki-128.png}} {{wiki:dokuwiki-128.png }} {{ wiki:dokuwiki-128.png }} {{wiki:dokuwiki-128.png?right}}
+Title: {{wiki:dokuwiki-128.png|Caption "quoted"}}
+Linking: {{wiki:dokuwiki-128.png?nolink}} {{wiki:dokuwiki-128.png?direct}} {{wiki:dokuwiki-128.png?linkonly}} {{wiki:dokuwiki-128.png?linkonly|named}}
+SVG: {{wiki:dokuwiki.svg?64}}
+External: {{https://www.dokuwiki.org/lib/tpl/dokuwiki/images/logo.png}} {{https://example.com/file.zip|Archive}}
+Missing: {{wiki:missing.png}}
+Relative: {{.:dokuwiki-128.png}}

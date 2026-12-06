@@ -9,7 +9,7 @@ import { BuiltinRenderer } from './renderers/BuiltinRenderer';
  * @param context The extension context that owns all registered disposables.
  */
 export function activate(context: vscode.ExtensionContext): void {
-    const previews = new PreviewManager(context.extensionUri, new BuiltinRenderer());
+    const previews = new PreviewManager(context.extensionUri, new BuiltinRenderer(context.extensionUri));
     context.subscriptions.push(
         previews,
         vscode.commands.registerCommand('dokuwiki.showPreview', (uri?: vscode.Uri) =>

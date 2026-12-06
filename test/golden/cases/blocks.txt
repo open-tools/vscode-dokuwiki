@@ -1,0 +1,53 @@
+====== Main ======
+Text with a footnote((This is a footnote)) and another((Second **bold** note)) and repeat((This is a footnote)).
+
+===== Main =====
+Duplicate heading.
+
+==== 123 ====
+Numeric heading.
+
+=== Ünïcödé Heading ===
+
+== Level five ==
+  preformatted text
+  second line
+    indented more
+
+	tab preformatted
+
+<code>
+plain code
+</code>
+
+<code php>
+<?php echo "hello"; ?>
+</code>
+
+<code javascript example.js>
+const x = 1 < 2;
+</code>
+
+<file ini config.ini>
+[section]
+key=value
+</file>
+
+<code - nolang.txt>
+no language
+</code>
+
+<code php [enable_line_numbers="true"]>
+$a = 1;
+</code>
+
+> Quote line one
+> line two with **bold**
+>> nested quote
+> back
+>
+> after empty
+
+----
+Text after rule.
+------

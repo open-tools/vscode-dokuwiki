@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { PreviewPanel } from './PreviewPanel';
 import type { Renderer } from './renderers/Renderer';
+import { WikiLocation } from './wiki';
 
 /** Keeps one preview panel per document and forwards document changes to it. */
 export class PreviewManager implements vscode.Disposable {
@@ -47,6 +48,7 @@ export class PreviewManager implements vscode.Disposable {
                 localResourceRoots: [
                     vscode.Uri.joinPath(this.extensionUri, 'dist', 'webview'),
                     vscode.Uri.joinPath(this.extensionUri, 'media'),
+                    ...[WikiLocation.of(document.uri).mediaRoot].filter((uri): uri is vscode.Uri => !!uri),
                 ],
             },
         );

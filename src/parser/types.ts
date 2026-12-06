@@ -1,47 +1,43 @@
 /**
  * Shared types of the DokuWiki parser.
  *
- * The parser mirrors DokuWiki's own design: wiki text is turned into a flat list
- * of instructions, which a renderer then turns into output. Every instruction
- * records the source range it came from, so editor features (scroll sync,
- * outline, folding, links) can map rendered output back to the source.
+ * The parser mirrors DokuWiki's own design (`inc/Parsing`): a mode-based lexer
+ * emits tokens, a handler turns them into a flat list of calls (instructions),
+ * and a renderer turns the calls into output. Calls use DokuWiki's own call
+ * names and argument order, so DokuWiki's documentation of the instruction
+ * format applies.
  *
- * This module must stay free of `vscode` imports: it runs in Node, in browsers
+ * This folder must stay free of `vscode` imports: it runs in Node, in browsers
  * and in unit tests.
  */
 
-/** Half-open source range [start, end) in UTF-16 code units. */
-export interface SourceRange {
-    start: number;
-    end: number;
-}
+/** Lexer token states, with the values of DokuWiki's `DOKU_LEXER_*` constants. */
+export const LexerState = {
+    Enter: 1,
+    Matched: 2,
+    Unmatched: 3,
+    Exit: 4,
+    Special: 5,
+} as const;
 
-/** A section heading. Level 1 is the largest (`====== … ======`). */
-export interface HeaderInstruction extends SourceRange {
-    type: 'header';
-    level: number;
-    text: string;
-}
+/** One of the {@link LexerState} values. */
+export type LexerStateValue = (typeof LexerState)[keyof typeof LexerState];
 
-/** Opens a paragraph. */
-export interface ParagraphOpenInstruction extends SourceRange {
-    type: 'p_open';
-}
+/**
+ * One instruction: call name, call arguments and the source offset where it
+ * starts. Offsets count UTF-16 code units in the source text after line-ending
+ * normalisation (CRLF → LF).
+ */
+export type Call = [name: string, args: unknown[], pos: number];
 
-/** Closes the paragraph opened before. */
-export interface ParagraphCloseInstruction extends SourceRange {
-    type: 'p_close';
+/** Parsed media reference, as produced by DokuWiki's `Media::parseMedia()`. */
+export interface MediaParams {
+    type: 'internalmedia' | 'externalmedia';
+    src: string;
+    title: string | null;
+    align: 'left' | 'right' | 'center' | null;
+    width: string | null;
+    height: string | null;
+    cache: string;
+    linking: 'details' | 'nolink' | 'direct' | 'linkonly';
 }
-
-/** Plain character data, rendered escaped. */
-export interface CdataInstruction extends SourceRange {
-    type: 'cdata';
-    text: string;
-}
-
-/** All instruction types the parser can emit. */
-export type Instruction =
-    | HeaderInstruction
-    | ParagraphOpenInstruction
-    | ParagraphCloseInstruction
-    | CdataInstruction;

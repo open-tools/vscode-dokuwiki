@@ -1,0 +1,27 @@
+Intro text
+  * first
+  * second with **bold**
+    * nested
+      * deeper
+    * back
+  * top again
+    - ordered inside
+    - two
+  - switch to ordered
+  - another
+
+  - ordered start
+      * skipped level
+  - after skip
+
+    * starts deep
+  * shallower than start
+  * same
+
+  * item with ''code''
+  * item with [[wiki:syntax]]
+Paragraph right after list.
+
+	* tab indented
+	* tab two
+		- tab nested

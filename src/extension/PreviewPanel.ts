@@ -1,8 +1,12 @@
 import * as vscode from 'vscode';
 import type { Renderer } from './renderers/Renderer';
+import { fileExists, WikiLocation } from './wiki';
 
 /** Messages the webview sends to the extension. */
-type WebviewMessage = { type: 'openLink'; href: string };
+type WebviewMessage =
+    | { type: 'openLink'; href: string }
+    | { type: 'openPage'; id: string }
+    | { type: 'openMedia'; id: string };
 
 /**
  * One preview webview showing the rendered content of one DokuWiki document.
@@ -65,7 +69,9 @@ export class PreviewPanel implements vscode.Disposable {
      */
     private async update(): Promise<void> {
         const sequence = ++this.sequence;
-        const result = await this.renderer.render(this.document.getText(), this.document);
+        const result = await this.renderer.render(this.document.getText(), this.document, {
+            webview: this.panel.webview,
+        });
         if (this.disposed || sequence !== this.sequence) {
             return;
         }
@@ -78,10 +84,41 @@ export class PreviewPanel implements vscode.Disposable {
      * @param message The message received from the webview.
      */
     private handleMessage(message: WebviewMessage): void {
-        if (message.type === 'openLink' && /^(https?|mailto):/i.test(message.href)) {
-            void vscode.env.openExternal(vscode.Uri.parse(message.href));
+        switch (message.type) {
+            case 'openLink':
+                if (/^(https?|ftp|mailto):/i.test(message.href)) {
+                    void vscode.env.openExternal(vscode.Uri.parse(message.href));
+                }
+                break;
+            case 'openPage':
+                void this.openPage(message.id);
+                break;
+            case 'openMedia': {
+                const file = WikiLocation.of(this.document.uri).mediaFile(message.id);
+                if (file) {
+                    void vscode.commands.executeCommand('vscode.open', file);
+                }
+                break;
+            }
         }
-        // Internal wiki links and media are resolved in a later milestone.
+    }
+
+    /**
+     * Opens a linked wiki page in the editor group of the source document.
+     * A missing page opens as a new, unsaved file at its future location.
+     *
+     * @param id The clean page ID.
+     */
+    private async openPage(id: string): Promise<void> {
+        const file = WikiLocation.of(this.document.uri).pageFile(id);
+        if (!file) {
+            return;
+        }
+        const target = (await fileExists(file)) ? file : file.with({ scheme: 'untitled' });
+        const column =
+            vscode.window.visibleTextEditors.find((editor) => editor.document === this.document)?.viewColumn ??
+            vscode.ViewColumn.Active;
+        await vscode.window.showTextDocument(target, { viewColumn: column });
     }
 
     /**
@@ -99,6 +136,7 @@ export class PreviewPanel implements vscode.Disposable {
             "default-src 'none'",
             `style-src ${webview.cspSource}`,
             `img-src ${webview.cspSource} https: data:`,
+            `media-src ${webview.cspSource} https:`,
             `script-src 'nonce-${nonce}'`,
         ].join('; ');
         return `<!DOCTYPE html>

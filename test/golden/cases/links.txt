@@ -1,0 +1,9 @@
+Internal: [[wiki:syntax]] [[wiki:syntax|with title]] [[wiki:missing page]] [[playground:]] [[wiki:]]
+Relative: [[.:syntax]] [[..:wiki:syntax]] [[syntax]] [[ns:sub:page#Some Section|anchor]] [[wiki:syntax?do=edit]]
+Local: [[#links]] [[#Some Heading|go]]
+External: [[https://www.dokuwiki.org|DokuWiki]] https://example.com/path?a=1&b=2. www.example.com ftp.example.org/file
+Interwiki: [[wp>Wiki]] [[doku>interwiki|Interwiki]] [[google>search terms]] [[user>joe]] [[unknownwiki>Foo]] [[phpfn>strlen]]
+Mail: <andi@splitbrain.org> [[me@example.com|mail me]] [[me@example.com]]
+Share: \\server\share\folder [[\\server\share|share link]]
+Image link: [[wiki:syntax|{{wiki:dokuwiki-128.png?50}}]] [[https://php.net|{{wiki:dokuwiki-128.png}}]]
+Not a link: [[ ]] and [[a|b]]] edge.

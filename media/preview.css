@@ -1,4 +1,7 @@
-/* Default preview style: DokuWiki-like layout on VS Code theme colours. */
+/*
+ * Preview style: DokuWiki's default template layout, using VS Code theme
+ * colours so it works with light, dark and high-contrast themes.
+ */
 
 body {
     font-family: var(--vscode-font-family);
@@ -6,39 +9,295 @@ body {
     color: var(--vscode-editor-foreground);
     background: var(--vscode-editor-background);
     line-height: 1.5;
-    padding: 0 26px;
+    padding: 0 26px 2em;
 }
 
+.dokuwiki p,
+.dokuwiki ul,
+.dokuwiki ol,
+.dokuwiki dl,
+.dokuwiki pre,
+.dokuwiki blockquote,
+.dokuwiki div.table {
+    margin: 0 0 1.4em;
+}
+
+/* headings */
 .dokuwiki h1,
 .dokuwiki h2,
 .dokuwiki h3,
 .dokuwiki h4,
 .dokuwiki h5 {
     font-weight: bold;
-    margin: 1.2em 0 0.5em;
+    margin: 0 0 0.444em;
+    padding: 0;
     line-height: 1.2;
+    clear: left;
 }
 
-.dokuwiki h1 { font-size: 2em; }
-.dokuwiki h2 { font-size: 1.5em; border-bottom: 1px solid var(--vscode-panel-border); }
-.dokuwiki h3 { font-size: 1.25em; }
-.dokuwiki h4 { font-size: 1.125em; }
-.dokuwiki h5 { font-size: 1em; }
+.dokuwiki h1 { font-size: 2em; margin-top: 0.6em; }
+.dokuwiki h2 { font-size: 1.5em; margin-top: 0.888em; }
+.dokuwiki h3 { font-size: 1.25em; margin-top: 1em; }
+.dokuwiki h4 { font-size: 1.125em; margin-top: 1em; }
+.dokuwiki h5 { font-size: 1em; margin-top: 1em; }
 
-.dokuwiki p {
-    margin: 0 0 1em;
-}
-
+/* links */
 .dokuwiki a {
     color: var(--vscode-textLink-foreground);
+    text-decoration: none;
 }
 
-.dokuwiki a:hover {
+.dokuwiki a:hover,
+.dokuwiki a:focus {
     color: var(--vscode-textLink-activeForeground);
+    text-decoration: underline;
 }
 
+.dokuwiki a.wikilink2 {
+    color: var(--vscode-errorForeground);
+    text-decoration: none;
+    border-bottom: 1px dashed;
+}
+
+.dokuwiki a.urlextern::after {
+    content: '\2197';
+    font-size: 0.8em;
+    margin-left: 0.1em;
+}
+
+/* lists */
+.dokuwiki ul,
+.dokuwiki ol {
+    padding: 0 0 0 1.5em;
+}
+
+.dokuwiki li ul,
+.dokuwiki li ol {
+    margin: 0;
+}
+
+.dokuwiki ul { list-style: disc outside; }
+.dokuwiki ul ul { list-style-type: circle; }
+.dokuwiki ul ul ul { list-style-type: square; }
+.dokuwiki ol { list-style: decimal outside; }
+.dokuwiki ol ol { list-style-type: lower-alpha; }
+.dokuwiki ol ol ol { list-style-type: upper-roman; }
+
+/* tables */
+.dokuwiki div.table {
+    overflow-x: auto;
+}
+
+.dokuwiki table.inline {
+    border-collapse: collapse;
+    min-width: 50%;
+}
+
+.dokuwiki table.inline th,
+.dokuwiki table.inline td {
+    border: 1px solid var(--vscode-panel-border, var(--vscode-editorWidget-border));
+    padding: 0.3em 0.5em;
+    vertical-align: top;
+    text-align: left;
+}
+
+.dokuwiki table.inline th {
+    font-weight: bold;
+    background: var(--vscode-editorWidget-background);
+}
+
+.dokuwiki .leftalign { text-align: left; }
+.dokuwiki .centeralign { text-align: center; }
+.dokuwiki .rightalign { text-align: right; }
+
+.dokuwiki table.inline .leftalign { text-align: left; }
+.dokuwiki table.inline .centeralign { text-align: center; }
+.dokuwiki table.inline .rightalign { text-align: right; }
+
+/* code */
 .dokuwiki code,
 .dokuwiki pre {
     font-family: var(--vscode-editor-font-family);
-    background: var(--vscode-textCodeBlock-background);
+    font-size: var(--vscode-editor-font-size);
 }
+
+.dokuwiki code {
+    background: var(--vscode-textCodeBlock-background);
+    padding: 0.1em 0.2em;
+    border-radius: 2px;
+}
+
+.dokuwiki pre {
+    background: var(--vscode-textCodeBlock-background);
+    border: 1px solid var(--vscode-panel-border, transparent);
+    padding: 0.7em 1em;
+    overflow: auto;
+    white-space: pre;
+    word-wrap: normal;
+}
+
+.dokuwiki dl.code dt,
+.dokuwiki dl.file dt {
+    display: inline-block;
+    padding: 0.1em 0.5em;
+    background: var(--vscode-textCodeBlock-background);
+    border: 1px solid var(--vscode-panel-border, transparent);
+    border-bottom: none;
+}
+
+.dokuwiki dl.code dd,
+.dokuwiki dl.file dd {
+    margin: 0;
+}
+
+/* quotes, rules, formatting */
+.dokuwiki blockquote {
+    border-left: 3px solid var(--vscode-textBlockQuote-border);
+    background: var(--vscode-textBlockQuote-background);
+    padding: 0 0.5em;
+    margin-left: 0;
+}
+
+.dokuwiki blockquote blockquote {
+    margin: 0.2em 0;
+}
+
+.dokuwiki hr {
+    border: 0;
+    border-top: 1px solid var(--vscode-panel-border, var(--vscode-editorWidget-border));
+    margin: 1.4em 0;
+}
+
+.dokuwiki em.u {
+    font-style: normal;
+    text-decoration: underline;
+}
+
+.dokuwiki abbr[title] {
+    border-bottom: 1px dotted;
+    text-decoration: none;
+    cursor: help;
+}
+
+/* media */
+.dokuwiki img.media { margin: 0.2em 0; vertical-align: middle; }
+.dokuwiki img.medialeft { float: left; margin: 0.2em 1.5em 0.5em 0; }
+.dokuwiki img.mediaright { float: right; margin: 0.2em 0 0.5em 1.5em; }
+.dokuwiki img.mediacenter { display: block; margin: 0.2em auto 0.5em; }
+.dokuwiki img.icon.smiley { height: 1.2em; vertical-align: middle; }
+.dokuwiki video,
+.dokuwiki audio { max-width: 100%; }
+.dokuwiki img { max-width: 100%; height: auto; }
+
+/* footnotes */
+.dokuwiki div.footnotes {
+    border-top: 1px solid var(--vscode-panel-border, var(--vscode-editorWidget-border));
+    margin-top: 2em;
+    padding-top: 0.5em;
+    font-size: 0.9em;
+}
+
+.dokuwiki div.fn .content {
+    display: inline;
+}
+
+.dokuwiki div.fn .content p {
+    display: inline;
+}
+
+/* table of contents */
+.dokuwiki #dw__toc {
+    float: right;
+    margin: 0 0 1.4em 1.4em;
+    width: 14em;
+    max-width: 40%;
+    font-size: 0.9em;
+    border: 1px solid var(--vscode-panel-border, var(--vscode-editorWidget-border));
+    background: var(--vscode-editorWidget-background);
+}
+
+.dokuwiki #dw__toc h3 {
+    font-size: 1em;
+    margin: 0;
+    padding: 0.3em 0.8em;
+}
+
+.dokuwiki #dw__toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 1em;
+}
+
+.dokuwiki #dw__toc > div > ul {
+    padding: 0.2em 0.8em 0.5em;
+}
+
+/* preview-only placeholders for plugin syntax and RSS feeds */
+.dokuwiki .dokuwiki-placeholder {
+    display: inline-block;
+    font-family: var(--vscode-editor-font-family);
+    font-size: 0.9em;
+    padding: 0 0.4em;
+    border: 1px dashed var(--vscode-editorWarning-foreground);
+    border-radius: 3px;
+    color: var(--vscode-descriptionForeground);
+}
+
+/* syntax highlighting (highlight.js token classes) */
+.hljs-comment,
+.hljs-quote { color: var(--vscode-debugTokenExpression-name, #6a737d); font-style: italic; }
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag,
+.hljs-meta .hljs-keyword { color: #cf222e; }
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-meta .hljs-string { color: #0a3069; }
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-variable,
+.hljs-template-variable { color: #0550ae; }
+.hljs-title,
+.hljs-section,
+.hljs-title.function_ { color: #8250df; }
+.hljs-attr,
+.hljs-attribute,
+.hljs-name,
+.hljs-tag,
+.hljs-built_in,
+.hljs-type { color: #116329; }
+.hljs-deletion { color: #82071e; }
+.hljs-meta { color: #953800; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: bold; }
+
+body.vscode-dark .hljs-keyword,
+body.vscode-dark .hljs-selector-tag,
+body.vscode-dark .hljs-literal,
+body.vscode-dark .hljs-doctag,
+body.vscode-dark .hljs-meta .hljs-keyword { color: #ff7b72; }
+body.vscode-dark .hljs-string,
+body.vscode-dark .hljs-regexp,
+body.vscode-dark .hljs-addition,
+body.vscode-dark .hljs-meta .hljs-string { color: #a5d6ff; }
+body.vscode-dark .hljs-number,
+body.vscode-dark .hljs-symbol,
+body.vscode-dark .hljs-bullet,
+body.vscode-dark .hljs-variable,
+body.vscode-dark .hljs-template-variable { color: #79c0ff; }
+body.vscode-dark .hljs-title,
+body.vscode-dark .hljs-section,
+body.vscode-dark .hljs-title.function_ { color: #d2a8ff; }
+body.vscode-dark .hljs-attr,
+body.vscode-dark .hljs-attribute,
+body.vscode-dark .hljs-name,
+body.vscode-dark .hljs-tag,
+body.vscode-dark .hljs-built_in,
+body.vscode-dark .hljs-type { color: #7ee787; }
+body.vscode-dark .hljs-deletion { color: #ffa198; }
+body.vscode-dark .hljs-meta { color: #ffa657; }
+body.vscode-high-contrast .hljs,
+body.vscode-high-contrast [class^='hljs-'] { color: inherit; }

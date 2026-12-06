@@ -1,0 +1,28 @@
+Plain **bold** //italic// __underline__ ''mono'' <sub>sub</sub> <sup>sup</sup> <del>deleted</del>.
+
+Nested: **bold //bold italic// and __underlined ''mono''__** done.
+
+Not formatting: ** spaced** and **trailing ** and **** empty, a//b at http://example.com//path.
+
+Unclosed **bold across
+
+paragraph** break.
+
+Bold across
+lines **works
+here** fine.
+
+Line break\\ here and at the end\\
+next line. Not a break\\x.
+
+%%**not bold**%% and <nowiki>//not italic// [[no link]]</nowiki>.
+
+Entities: a -> b <- c <-> d => e <= f <=> g >> h << i -- j --- k (c) (tm) (r) and ... done.
+Sizes 640x480 and 1x2 but not 0x1.
+
+"Double quotes" and "nested 'single' quotes" plus it's an apostrophe. "Unbalanced
+
+Acronyms: PHP, HTML and CSS but not PHPs. Smileys: :-) ;-) 8-) :-D FIXME DELETEME :?: :!: LOL ^_^ m(
+
+Special chars: <b>tag</b> & ampersand "quote" 'single'.
+~~NOTOC~~

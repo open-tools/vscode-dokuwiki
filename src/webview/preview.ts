@@ -22,15 +22,31 @@ window.addEventListener('message', (event: MessageEvent<ExtensionMessage>) => {
     }
 });
 
+/**
+ * Scrolls to the element with the given ID, if present.
+ *
+ * @param id The target element ID (without `#`).
+ */
+function scrollToAnchor(id: string): void {
+    document.getElementById(decodeURIComponent(id))?.scrollIntoView();
+}
+
 document.addEventListener('click', (event) => {
     const link = (event.target as Element | null)?.closest('a');
     if (!link) {
         return;
     }
-    const href = link.getAttribute('href') ?? '';
-    if (href.startsWith('#')) {
-        return;
-    }
     event.preventDefault();
-    vscode.postMessage({ type: 'openLink', href });
+    const href = link.getAttribute('href') ?? '';
+    const pageId = link.getAttribute('data-wiki-id');
+    const mediaId = link.getAttribute('data-media-id');
+    if (pageId !== null) {
+        vscode.postMessage({ type: 'openPage', id: pageId });
+    } else if (mediaId !== null) {
+        vscode.postMessage({ type: 'openMedia', id: mediaId });
+    } else if (href.startsWith('#')) {
+        scrollToAnchor(href.slice(1));
+    } else if (href !== '') {
+        vscode.postMessage({ type: 'openLink', href });
+    }
 });

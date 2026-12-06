@@ -1,3 +1,7 @@
 {
-  "Preview {0}": "Vorschau {0}"
+  "Download Snippet": "Codeausschnitt herunterladen",
+  "Plugin syntax (not rendered in the preview)": "Plugin-Syntax (wird in der Vorschau nicht dargestellt)",
+  "Preview {0}": "Vorschau {0}",
+  "RSS feed (not loaded in the preview)": "RSS-Feed (wird in der Vorschau nicht geladen)",
+  "Table of Contents": "Inhaltsverzeichnis"
 }
