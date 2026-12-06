@@ -5,6 +5,8 @@ import { DEFAULT_ACRONYMS, DEFAULT_ENTITIES, DEFAULT_INTERWIKI, DEFAULT_SCHEMES,
  * rendering. Defaults match a stock DokuWiki installation.
  */
 export interface WikiConfig {
+    /** Language code of the wiki (`lang`); selects the typographic quote characters. */
+    language: string;
     /** Smart quote conversion: 0 = off, 1 = double quotes, 2 = all quotes (`typography`). */
     typography: 0 | 1 | 2;
     /** Name of namespace start pages (`start`). */
@@ -35,6 +37,7 @@ export interface WikiConfig {
  */
 export function createConfig(overrides: Partial<WikiConfig> = {}): WikiConfig {
     return {
+        language: 'en',
         typography: 1,
         startPage: 'start',
         maxTocLevel: 3,

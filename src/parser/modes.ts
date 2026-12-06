@@ -32,6 +32,7 @@ export const DEFAULT_CATEGORIES: Readonly<Record<CategoryName, readonly string[]
     substition: [
         'acronym', 'smiley', 'entity', 'internallink', 'media', 'externallink', 'linebreak', 'emaillink',
         'windowssharelink', 'notoc', 'nocache', 'multiplyentity', 'quotes', 'rss', 'macro',
+        'plugintag',
     ],
     protected: ['preformatted', 'code', 'file'],
     disabled: ['unformatted'],
@@ -949,6 +950,35 @@ function rssCall(match: string): [string, unknown[]] {
 }
 
 /**
+ * Tag names that are never treated as plugin syntax: the core syntax tags and
+ * HTML elements, which DokuWiki shows as plain text.
+ */
+const NON_PLUGIN_TAGS = [
+    'sub', 'sup', 'del', 'code', 'file', 'nowiki', 'a', 'abbr', 'b', 'big', 'blockquote', 'br', 'center',
+    'cite', 'dd', 'div', 'dl', 'dt', 'em', 'font', 'h[1-6]', 'hr', 'i', 'img', 'ins', 'kbd', 'li', 'mark',
+    'ol', 'p', 'pre', 'q', 's', 'samp', 'small', 'span', 'strike', 'strong', 'table', 'td', 'th', 'tr',
+    'tt', 'u', 'ul', 'var',
+];
+
+/**
+ * Builds the patterns of the preview-only `plugintag` mode. It marks the tags
+ * of syntax plugins such as `<WRAP box>…</WRAP>` or `<note>…</note>`: an
+ * opening tag that has a matching closing tag later on, a self-closing tag,
+ * and a closing tag. The content between the tags is parsed normally.
+ *
+ * @returns The patterns.
+ */
+function pluginTagPatterns(): string[] {
+    const caseless = (tag: string): string => tag.replace(/[a-z]/g, (c) => `[${c}${c.toUpperCase()}]`);
+    const name = String.raw`(?!(?:${NON_PLUGIN_TAGS.map(caseless).join('|')})[\s/>])[a-zA-Z][\w-]*`;
+    return [
+        String.raw`<(?<dwplugintag>${name})(?:\s[^>\n]*)?(?<!/)>(?=.*?</\k<dwplugintag>>)`,
+        String.raw`<${name}(?:\s[^>\n]*)?/>`,
+        `</${name}>`,
+    ];
+}
+
+/**
  * Creates all modes of the DokuWiki syntax flavour.
  *
  * @param config The wiki configuration (smileys, entities, acronyms, schemes, typography).
@@ -993,6 +1023,7 @@ export function createModes(config: WikiConfig): Mode[] {
         new Special('notoc', 30, () => ['~~NOTOC~~'], () => ['notoc', []]),
         new Special('nocache', 40, () => ['~~NOCACHE~~'], () => ['nocache', []]),
         new Special('macro', 45, () => [String.raw`~~[A-Z][A-Z0-9_]*(?::[^~\n]*)?~~`], (match) => ['macro', [match]]),
+        new Special('plugintag', 315, pluginTagPatterns, (match) => ['plugintag', [match]]),
         new Special('rss', 310, () => [String.raw`\{\{rss>[^\}]+\}\}`], rssCall),
         new Special('multiplyentity', 270, () => [String.raw`(?<=\b)(?:[1-9]|\d{2,})[xX]\d+(?=\b)`], (match) => {
             const numbers = match.match(/\d+/g) as RegExpMatchArray;

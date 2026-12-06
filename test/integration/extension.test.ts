@@ -20,7 +20,69 @@ suite('DokuWiki extension', () => {
         await vscode.commands.executeCommand('dokuwiki.showPreviewToSide', document.uri);
         assert.ok(await waitFor(hasPreviewTab), 'a DokuWiki preview tab is open');
     });
+
+    test('shows the headings in the outline', async () => {
+        const symbols = await vscode.commands.executeCommand<vscode.DocumentSymbol[]>(
+            'vscode.executeDocumentSymbolProvider',
+            startPage(),
+        );
+        assert.deepStrictEqual(
+            symbols.map((symbol) => [symbol.name, symbol.children.map((child) => child.name)]),
+            [['Welcome', ['Links']]],
+        );
+    });
+
+    test('folds sections and code blocks', async () => {
+        const ranges = await vscode.commands.executeCommand<vscode.FoldingRange[]>(
+            'vscode.executeFoldingRangeProvider',
+            startPage(),
+        );
+        assert.deepStrictEqual(
+            ranges.map((range) => [range.start, range.end]).sort((a, b) => a[0] - b[0]),
+            [
+                [0, 12],
+                [4, 12],
+                [10, 12],
+            ],
+        );
+    });
+
+    test('links pages and sections', async () => {
+        await vscode.workspace.openTextDocument(startPage());
+        const links = await vscode.commands.executeCommand<vscode.DocumentLink[]>('vscode.executeLinkProvider', startPage());
+        const targets = links
+            .filter((link) => link.target?.scheme === 'command')
+            .map((link) => (JSON.parse(decodeURIComponent(link.target?.query ?? '')) as { target: string }[])[0].target);
+        assert.deepStrictEqual(targets, ['wiki:syntax', 'wiki:syntax#formatting', '#links']);
+    });
+
+    test('completes page IDs and section anchors', async () => {
+        // line 8: "Jump to [[wiki:syntax#formatting|formatting]] or [[#links]]."
+        const pages = await vscode.commands.executeCommand<vscode.CompletionList>(
+            'vscode.executeCompletionItemProvider',
+            startPage(),
+            new vscode.Position(8, 10),
+        );
+        const labels = pages.items.map((item) => item.label);
+        assert.ok(labels.includes('wiki:syntax') && labels.includes('start'), `pages offered: ${labels.join(', ')}`);
+        const sections = await vscode.commands.executeCommand<vscode.CompletionList>(
+            'vscode.executeCompletionItemProvider',
+            startPage(),
+            new vscode.Position(8, 22),
+        );
+        assert.ok(
+            sections.items.some((item) => item.label === 'formatting'),
+            'the sections of the linked page are offered',
+        );
+    });
 });
+
+/** @returns The URI of the fixture wiki's start page. */
+function startPage(): vscode.Uri {
+    const folder = vscode.workspace.workspaceFolders?.[0];
+    assert.ok(folder);
+    return vscode.Uri.joinPath(folder.uri, 'data', 'pages', 'start.txt');
+}
 
 /** @returns Whether a DokuWiki preview tab is open in any editor group. */
 function hasPreviewTab(): boolean {

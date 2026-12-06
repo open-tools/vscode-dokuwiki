@@ -144,3 +144,51 @@ export const DEFAULT_INTERWIKI: Readonly<Record<string, string>> = {
 
 /** URL schemes recognised for external links (scheme.conf). */
 export const DEFAULT_SCHEMES: readonly string[] = ["http", "https", "telnet", "gopher", "wais", "ftp", "ed2k", "irc", "ldap"];
+
+/**
+ * Typographic quote characters (HTML) of the languages whose quotes differ
+ * from English, from the `lang.php` files of `inc/lang`: doublequoteopening,
+ * doublequoteclosing, singlequoteopening, singlequoteclosing, apostrophe.
+ */
+export const LANGUAGE_QUOTES: Readonly<Record<string, readonly [string, string, string, string, string]>> = {
+    "ar": ["“", "”", "‘", "’", "؛"],
+    "az": ["«", "»", "„", "“", "’"],
+    "be": ["«", "»", "„", "“", "’"],
+    "bg": ["„", "“", "‘", "’", "’"],
+    "ca": ["«", "»", "“", "”", "’"],
+    "ckb": ["«", "»", "‘", "’", "’"],
+    "cs": ["„", "“", "‚", "‘", "'"],
+    "da": ["„", "“", "‚", "‘", "’"],
+    "de": ["„", "“", "‚", "‘", "’"],
+    "de-informal": ["„", "“", "‚", "‘", "’"],
+    "et": ["„", "“", "‚", "‘", "'"],
+    "fa": ["«", "»", "‘", "’", "’"],
+    "fi": ["”", "”", "’", "’", "’"],
+    "fo": ["&quot;", "&quot;", "'", "'", "'"],
+    "he": ["“", "”", "‘", "’", "'"],
+    "hu": ["„", "”", "", "’", "’"],
+    "hu-formal": ["„", "”", "", "’", "’"],
+    "hy": ["«", "»", "«", "»", "’"],
+    "id": ["“", "”", "‘", "’", "'"],
+    "is": ["„", "“", "‚", "‘", "'"],
+    "kk": ["&quot;", "&quot;", "‘", "’", "'"],
+    "km": ["«", "»", "‘", "’", "’"],
+    "ku": ["“", "”", ",", ",", ","],
+    "la": ["&quot;", "&quot;", "`", "´", "'"],
+    "lb": ["“", "”", "‘", "’", "'"],
+    "lt": ["„", "“", "‚", "‘", "’"],
+    "lv": ["„", "“", "‚", "‘", "’"],
+    "mk": ["„", "“", "’", "‘", "’"],
+    "mr": ["“", "”", "`", "'", "'"],
+    "ms": ["“", "”", "‘", "’", "'"],
+    "no": ["«", "»", "‘", "’", "’"],
+    "oc": ["«", "»", "’", "’", "’"],
+    "pl": ["„", "”", "‚", "’", "’"],
+    "ro": ["„", "“", "‚", "‘", "’"],
+    "ru": ["«", "»", "„", "“", "“"],
+    "sl": ["„", "“", "‚", "‘", "’"],
+    "sq": ["„", "“", "‘", "’", "'"],
+    "sr": ["„", "“", "‚", "‘", "'"],
+    "sv": ["”", "”", "’", "’", "’"],
+    "ta": ["&quot;", "&quot;", "'", "'", "'"],
+};

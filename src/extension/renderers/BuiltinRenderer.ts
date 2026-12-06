@@ -1,35 +1,46 @@
 import * as vscode from 'vscode';
-import { parse, renderXhtml, type RenderOptions } from '../../parser';
+import { DEFAULT_SMILEYS, renderXhtml, type RenderOptions } from '../../parser';
+import { lineOf, parseDocument } from '../documentModel';
 import { highlightCode } from '../highlight';
-import { fileExists, WikiLocation } from '../wiki';
+import type { WikiContext } from '../WikiContext';
+import { fileExists } from '../wiki';
 import type { RenderContext, Renderer, RenderResult } from './Renderer';
+
+/** Smiley image files bundled with the extension (DokuWiki's default set). */
+const BUNDLED_SMILEYS = new Set(Object.values(DEFAULT_SMILEYS));
 
 /** Renders pages with the bundled TypeScript parser; needs no server. */
 export class BuiltinRenderer implements Renderer {
     /**
      * @param extensionUri Root of the extension, for bundled resources such as smileys.
+     * @param wiki The wiki context service, for locations and the wiki configuration.
      */
-    public constructor(private readonly extensionUri: vscode.Uri) {}
+    public constructor(
+        private readonly extensionUri: vscode.Uri,
+        private readonly wiki: WikiContext,
+    ) {}
 
     /**
-     * Renders the given source text with the built-in parser. Rendering runs
-     * twice: the first pass collects the pages and media files the page
-     * refers to, whose existence is then checked in the workspace, so the
-     * second pass can mark missing targets like DokuWiki does.
+     * Renders the document with the built-in parser. Rendering runs twice:
+     * the first pass collects the pages and media files the page refers to,
+     * whose existence is then checked, so the second pass can mark missing
+     * targets like DokuWiki does. Block elements carry `data-line`
+     * attributes with their source line for scroll synchronisation.
      *
-     * @param text The current, possibly unsaved, page source.
-     * @param document The document the text belongs to.
+     * @param document The document to render, with its current, possibly unsaved, text.
      * @param context The webview the result is displayed in.
      * @returns The rendered result.
      */
-    public async render(text: string, document: vscode.TextDocument, context: RenderContext): Promise<RenderResult> {
-        const wiki = WikiLocation.of(document.uri);
-        const calls = parse(text);
+    public async render(document: vscode.TextDocument, context: RenderContext): Promise<RenderResult> {
+        const { location: wiki, config } = await this.wiki.get(document.uri);
+        const { calls, lineStarts } = parseDocument(document, config);
+        const settings = vscode.workspace.getConfiguration('dokuwiki.preview', document.uri);
         const pages = new Set<string>();
         const media = new Set<string>();
         const options: RenderOptions = {
+            config,
             pageId: wiki.pageId,
-            toc: true,
+            toc: settings.get<boolean>('showToc', true),
             sourcePositions: true,
             highlight: highlightCode,
             pageUrl: (id, params) => `?id=${encodeURIComponent(id)}${params ? `&${params}` : ''}`,
@@ -37,33 +48,41 @@ export class BuiltinRenderer implements Renderer {
                 const file = wiki.mediaFile(id);
                 return file ? context.webview.asWebviewUri(file).toString() : undefined;
             },
-            smileyUrl: (file) =>
-                context.webview.asWebviewUri(vscode.Uri.joinPath(this.extensionUri, 'media', 'smileys', file)).toString(),
+            smileyUrl: (file) => {
+                const root = BUNDLED_SMILEYS.has(file)
+                    ? vscode.Uri.joinPath(this.extensionUri, 'media', 'smileys')
+                    : wiki.smileyRoot;
+                return root ? context.webview.asWebviewUri(vscode.Uri.joinPath(root, file)).toString() : file;
+            },
             labels: {
                 toc: vscode.l10n.t('Table of Contents'),
                 download: vscode.l10n.t('Download Snippet'),
                 pluginSyntax: vscode.l10n.t('Plugin syntax (not rendered in the preview)'),
+                pluginTag: vscode.l10n.t('Plugin tag (its effect is not shown in the preview)'),
                 rssFeed: vscode.l10n.t('RSS feed (not loaded in the preview)'),
             },
         };
-        if (!wiki.pagesRoot) {
-            return { html: renderXhtml(calls, options) };
-        }
-        renderXhtml(calls, {
-            ...options,
-            pageExists: (id) => (pages.add(id), true),
-            mediaExists: (id) => (media.add(id), true),
-        });
-        const [existingPages, existingMedia] = await Promise.all([
-            existingIds(pages, (id) => wiki.pageFile(id)),
-            existingIds(media, (id) => wiki.mediaFile(id)),
-        ]);
-        return {
-            html: renderXhtml(calls, {
+        let html: string;
+        if (wiki.pagesRoot) {
+            renderXhtml(calls, {
+                ...options,
+                pageExists: (id) => (pages.add(id), true),
+                mediaExists: (id) => (media.add(id), true),
+            });
+            const [existingPages, existingMedia] = await Promise.all([
+                existingIds(pages, (id) => wiki.pageFile(id)),
+                existingIds(media, (id) => wiki.mediaFile(id)),
+            ]);
+            html = renderXhtml(calls, {
                 ...options,
                 pageExists: (id) => existingPages.has(id),
                 mediaExists: (id) => existingMedia.has(id),
-            }),
+            });
+        } else {
+            html = renderXhtml(calls, options);
+        }
+        return {
+            html: html.replace(/ data-pos="(\d+)"/g, (_, pos: string) => ` data-line="${lineOf(lineStarts, Number(pos))}"`),
         };
     }
 }

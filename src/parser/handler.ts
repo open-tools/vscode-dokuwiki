@@ -718,6 +718,8 @@ export class Block {
     private skipEol = false;
     private inParagraph = false;
     private trimNextCdataLeft = false;
+    /** The open paragraph's `p_open` call until its first content call sets its position. */
+    private unplacedParagraph: Call | null = null;
 
     /**
      * Opens a paragraph unless one is open.
@@ -728,7 +730,8 @@ export class Block {
         if (this.inParagraph) {
             return;
         }
-        this.calls.push(['p_open', [], pos]);
+        this.unplacedParagraph = ['p_open', [], pos];
+        this.calls.push(this.unplacedParagraph);
         this.inParagraph = true;
         this.skipEol = true;
         this.trimNextCdataLeft = true;
@@ -766,6 +769,7 @@ export class Block {
             this.calls.push(['p_close', [], pos]);
         }
         this.inParagraph = false;
+        this.unplacedParagraph = null;
         this.skipEol = true;
         this.trimNextCdataLeft = false;
     }
@@ -830,6 +834,11 @@ export class Block {
                     }
                 }
                 return;
+            }
+            if (this.unplacedParagraph) {
+                // paragraphs are opened in advance; their source starts with the first content
+                this.unplacedParagraph[2] = call[2];
+                this.unplacedParagraph = null;
             }
             this.addCall(call);
             this.skipEol = false;

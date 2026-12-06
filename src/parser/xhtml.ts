@@ -1,4 +1,5 @@
 import { createConfig, type WikiConfig } from './config';
+import { LANGUAGE_QUOTES } from './defaults';
 import { cleanID, noNS, noNSorNS, resolveMediaId, resolvePageId, sectionID } from './ids';
 import type { Call, MediaParams } from './types';
 
@@ -22,6 +23,8 @@ export interface RenderLabels {
     download: string;
     /** Tooltip of placeholders for syntax that needs a DokuWiki plugin. */
     pluginSyntax: string;
+    /** Tooltip of plugin tags; the text between them is rendered without the plugin's effect. */
+    pluginTag: string;
     /** Tooltip of placeholders for RSS feeds, which the preview does not fetch. */
     rssFeed: string;
 }
@@ -36,8 +39,24 @@ export const DEFAULT_LABELS: RenderLabels = {
     toc: 'Table of Contents',
     download: 'Download Snippet',
     pluginSyntax: 'Plugin syntax (not rendered in the preview)',
+    pluginTag: 'Plugin tag (its effect is not shown in the preview)',
     rssFeed: 'RSS feed (not loaded in the preview)',
 };
+
+/**
+ * Returns the typographic quote characters of a language.
+ *
+ * @param language A DokuWiki language code such as `de` or `pt-br`.
+ * @returns The quote labels; English ones for unknown languages.
+ */
+function quoteLabels(language: string): Partial<RenderLabels> {
+    const quotes = LANGUAGE_QUOTES[language];
+    if (!quotes) {
+        return {};
+    }
+    const [doublequoteopening, doublequoteclosing, singlequoteopening, singlequoteclosing, apostrophe] = quotes;
+    return { doublequoteopening, doublequoteclosing, singlequoteopening, singlequoteclosing, apostrophe };
+}
 
 /** Options of {@link renderXhtml}. */
 export interface RenderOptions {
@@ -173,7 +192,7 @@ class XhtmlRenderer {
      */
     public constructor(private readonly options: RenderOptions) {
         this.config = options.config ?? createConfig();
-        this.labels = { ...DEFAULT_LABELS, ...options.labels };
+        this.labels = { ...DEFAULT_LABELS, ...quoteLabels(this.config.language), ...options.labels };
         this.pageId = options.pageId ?? '';
     }
 
@@ -298,7 +317,7 @@ class XhtmlRenderer {
                 this.doc += '</ol>\n';
                 break;
             case 'listitem_open':
-                this.doc += `<li class="level${a[0] as number}${a[1] ? ' node' : ''}">`;
+                this.doc += `<li class="level${a[0] as number}${a[1] ? ' node' : ''}"${this.posAttr(pos)}>`;
                 break;
             case 'listitem_close':
                 this.doc += '</li>\n';
@@ -371,6 +390,9 @@ class XhtmlRenderer {
             case 'macro':
                 this.placeholder(a[0] as string);
                 break;
+            case 'plugintag':
+                this.doc += `<span class="dokuwiki-placeholder plugintag" title="${escapeHtml(this.labels.pluginTag)}">${escapeHtml(a[0] as string)}</span>`;
+                break;
             case 'table_open':
                 this.rowCounter = 0;
                 this.doc += `<div class="table"${this.posAttr(pos)}><table class="inline">\n`;
@@ -386,7 +408,7 @@ class XhtmlRenderer {
                 break;
             case 'tablerow_open':
                 this.cellCounter = 0;
-                this.doc += `\t<tr class="row${this.rowCounter++}">\n\t\t`;
+                this.doc += `\t<tr class="row${this.rowCounter++}"${this.posAttr(pos)}>\n\t\t`;
                 break;
             case 'tablerow_close':
                 this.doc += '\n\t</tr>\n';
@@ -706,7 +728,7 @@ class XhtmlRenderer {
             title: id,
             class: isImage ? 'media' : exists ? 'wikilink1' : 'wikilink2',
             rel: !isImage && !exists ? 'nofollow' : '',
-            more: `data-wiki-id="${id}"`,
+            more: `data-wiki-id="${id}"${hash ? ` data-wiki-section="${escapeHtml(sectionID(hash, null))}"` : ''}`,
         };
         this.doc += this.formatLink(link);
     }

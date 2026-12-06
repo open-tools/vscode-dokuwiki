@@ -1,0 +1,5 @@
+====== Syntax ======
+
+===== Formatting =====
+
+**Bold** and //italic//.

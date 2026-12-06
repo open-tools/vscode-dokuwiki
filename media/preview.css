@@ -301,3 +301,18 @@ body.vscode-dark .hljs-deletion { color: #ffa198; }
 body.vscode-dark .hljs-meta { color: #ffa657; }
 body.vscode-high-contrast .hljs,
 body.vscode-high-contrast [class^='hljs-'] { color: inherit; }
+
+/* notice above the content, e.g. when the server could not render the page */
+.dokuwiki .dokuwiki-notice {
+    margin: 0.5em 0 1em;
+    padding: 0.4em 0.8em;
+    border-left: 3px solid var(--vscode-editorWarning-foreground);
+    background: var(--vscode-inputValidation-warningBackground, var(--vscode-editorWidget-background));
+    font-size: 0.9em;
+}
+
+/* plugin tags are only markers; keep them small */
+.dokuwiki .dokuwiki-placeholder.plugintag {
+    font-size: 0.8em;
+    opacity: 0.8;
+}

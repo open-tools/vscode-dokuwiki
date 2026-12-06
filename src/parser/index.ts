@@ -7,8 +7,11 @@ import { renderXhtml, type RenderOptions } from './xhtml';
 
 export * from './types';
 export { createConfig, type WikiConfig } from './config';
-export { cleanID, sectionID, resolvePageId, resolveMediaId } from './ids';
+export { DEFAULT_SMILEYS } from './defaults';
+export { cleanID, getNS, sectionID, resolvePageId, resolveMediaId } from './ids';
 export { parse, Parser } from './parser';
+export { extractOutline, normalizeLineEnds, type Outline, type OutlineBlock, type OutlineHeading, type OutlineLink } from './outline';
+export { buildWikiConfig, parseConfFile, parsePhpConf, WIKI_CONF_FILES, type WikiConfFile, type WikiConfResult } from './wikiconf';
 export { renderXhtml, escapeHtml, DEFAULT_LABELS, type RenderOptions, type RenderLabels } from './xhtml';
 
 /**

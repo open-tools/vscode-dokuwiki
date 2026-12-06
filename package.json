@@ -26,12 +26,22 @@
   "engines": {
     "vscode": "^1.95.0"
   },
+  "activationEvents": [
+    "onStartupFinished",
+    "onWebviewPanel:dokuwiki.preview"
+  ],
   "main": "./dist/extension.js",
   "browser": "./dist/web/extension.js",
   "l10n": "./l10n",
   "capabilities": {
     "untrustedWorkspaces": {
-      "supported": true
+      "supported": "limited",
+      "description": "%untrustedWorkspaces%",
+      "restrictedConfigurations": [
+        "dokuwiki.wiki.pagesRoot",
+        "dokuwiki.preview.styles",
+        "dokuwiki.server.url"
+      ]
     },
     "virtualWorkspaces": true
   },
@@ -72,6 +82,21 @@
         "title": "%command.showPreviewToSide%",
         "category": "DokuWiki",
         "icon": "$(open-preview)"
+      },
+      {
+        "command": "dokuwiki.openPage",
+        "title": "%command.openPage%",
+        "category": "DokuWiki"
+      },
+      {
+        "command": "dokuwiki.setServerToken",
+        "title": "%command.setServerToken%",
+        "category": "DokuWiki"
+      },
+      {
+        "command": "dokuwiki.selectRenderer",
+        "title": "%command.selectRenderer%",
+        "category": "DokuWiki"
       }
     ],
     "menus": {
@@ -83,6 +108,10 @@
         {
           "command": "dokuwiki.showPreviewToSide",
           "when": "editorLangId == dokuwiki"
+        },
+        {
+          "command": "dokuwiki.openPage",
+          "when": "false"
         }
       ],
       "editor/title": [
@@ -116,6 +145,88 @@
           "minimum": 0,
           "scope": "resource",
           "description": "%config.preview.debounceMs%"
+        },
+        "dokuwiki.preview.showToc": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "%config.preview.showToc%"
+        },
+        "dokuwiki.preview.scrollPreviewWithEditor": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "%config.preview.scrollPreviewWithEditor%"
+        },
+        "dokuwiki.preview.scrollEditorWithPreview": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "%config.preview.scrollEditorWithPreview%"
+        },
+        "dokuwiki.preview.doubleClickToSwitchToEditor": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "description": "%config.preview.doubleClickToSwitchToEditor%"
+        },
+        "dokuwiki.preview.styles": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "scope": "resource",
+          "markdownDescription": "%config.md.preview.styles%"
+        },
+        "dokuwiki.wiki.pagesRoot": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "%config.md.wiki.pagesRoot%"
+        },
+        "dokuwiki.wiki.readConfiguration": {
+          "type": "boolean",
+          "default": true,
+          "scope": "resource",
+          "markdownDescription": "%config.md.wiki.readConfiguration%"
+        },
+        "dokuwiki.filePatterns": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "scope": "resource",
+          "markdownDescription": "%config.md.filePatterns%"
+        },
+        "dokuwiki.preview.renderer": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "builtin",
+            "server"
+          ],
+          "enumDescriptions": [
+            "%config.preview.renderer.auto%",
+            "%config.preview.renderer.builtin%",
+            "%config.preview.renderer.server%"
+          ],
+          "default": "auto",
+          "scope": "resource",
+          "markdownDescription": "%config.md.preview.renderer%"
+        },
+        "dokuwiki.server.url": {
+          "type": "string",
+          "default": "",
+          "scope": "resource",
+          "markdownDescription": "%config.md.server.url%"
+        },
+        "dokuwiki.server.useServerStyles": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "markdownDescription": "%config.md.server.useServerStyles%"
         }
       }
     }
