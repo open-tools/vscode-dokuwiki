@@ -7,5 +7,6 @@
 !language-configuration.json
 !dist/**
 !media/**
+!images/icon.png
 !syntaxes/**
 !l10n/**

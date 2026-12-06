@@ -2,7 +2,9 @@
 
 Syntax highlighting and a live preview for [DokuWiki](https://www.dokuwiki.org) markup.
 
-> **Status: early development.** Not yet published on the Marketplace.
+> **Status: preview.** The extension is young; please report problems and
+> rendering differences from DokuWiki in the
+> [issue tracker](https://github.com/open-tools/vscode-dokuwiki/issues).
 
 ## Features
 
@@ -114,4 +116,7 @@ Code layout:
 
 GPL-2.0-or-later, see [LICENSE](LICENSE). The parser follows the design of
 DokuWiki's parser (© Andreas Gohr and the DokuWiki contributors, GPL-2.0).
-This extension is not affiliated with the DokuWiki project.
+The extension icon contains the DokuWiki logo by Esther Brunner (GPL, see
+[dokuwiki.org/logo](https://www.dokuwiki.org/logo)); the bundled smileys
+come from DokuWiki as well. This extension is not affiliated with the
+DokuWiki project.

@@ -1,9 +1,15 @@
 {
-  "name": "dokuwiki",
+  "name": "dokuwiki-preview",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "publisher": "opentools",
+  "preview": true,
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#174a70",
+    "theme": "dark"
+  },
   "license": "GPL-2.0-or-later",
   "author": "Reinhold Kainhofer",
   "repository": {

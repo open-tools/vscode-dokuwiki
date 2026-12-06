@@ -1,8 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.0] - 2026-12-06
 
-- Project scaffold: DokuWiki language, TextMate grammar, desktop and web builds.
+First preview release.
+
+- DokuWiki language with syntax highlighting; desktop and web builds.
 - Built-in renderer for the complete DokuWiki core syntax, ported from
   DokuWiki's parser and checked against real DokuWiki output.
 - Preview: scroll sync in both directions, double-click to jump to the
