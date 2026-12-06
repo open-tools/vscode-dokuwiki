@@ -1,0 +1,44 @@
+/* Default preview style: DokuWiki-like layout on VS Code theme colours. */
+
+body {
+    font-family: var(--vscode-font-family);
+    font-size: var(--vscode-font-size);
+    color: var(--vscode-editor-foreground);
+    background: var(--vscode-editor-background);
+    line-height: 1.5;
+    padding: 0 26px;
+}
+
+.dokuwiki h1,
+.dokuwiki h2,
+.dokuwiki h3,
+.dokuwiki h4,
+.dokuwiki h5 {
+    font-weight: bold;
+    margin: 1.2em 0 0.5em;
+    line-height: 1.2;
+}
+
+.dokuwiki h1 { font-size: 2em; }
+.dokuwiki h2 { font-size: 1.5em; border-bottom: 1px solid var(--vscode-panel-border); }
+.dokuwiki h3 { font-size: 1.25em; }
+.dokuwiki h4 { font-size: 1.125em; }
+.dokuwiki h5 { font-size: 1em; }
+
+.dokuwiki p {
+    margin: 0 0 1em;
+}
+
+.dokuwiki a {
+    color: var(--vscode-textLink-foreground);
+}
+
+.dokuwiki a:hover {
+    color: var(--vscode-textLink-activeForeground);
+}
+
+.dokuwiki code,
+.dokuwiki pre {
+    font-family: var(--vscode-editor-font-family);
+    background: var(--vscode-textCodeBlock-background);
+}

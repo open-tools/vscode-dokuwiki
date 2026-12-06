@@ -1,0 +1,156 @@
+{
+  "name": "dokuwiki",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "0.0.1",
+  "publisher": "opentools",
+  "license": "GPL-2.0-or-later",
+  "author": "Reinhold Kainhofer",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/open-tools/vscode-dokuwiki.git"
+  },
+  "bugs": {
+    "url": "https://github.com/open-tools/vscode-dokuwiki/issues"
+  },
+  "keywords": [
+    "dokuwiki",
+    "wiki",
+    "preview",
+    "syntax highlighting"
+  ],
+  "categories": [
+    "Programming Languages",
+    "Visualization"
+  ],
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "main": "./dist/extension.js",
+  "browser": "./dist/web/extension.js",
+  "l10n": "./l10n",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "dokuwiki",
+        "aliases": [
+          "DokuWiki",
+          "dokuwiki"
+        ],
+        "extensions": [
+          ".dokuwiki",
+          ".dw"
+        ],
+        "filenamePatterns": [
+          "**/data/pages/**/*.txt"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "dokuwiki",
+        "scopeName": "text.dokuwiki",
+        "path": "./syntaxes/dokuwiki.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "dokuwiki.showPreview",
+        "title": "%command.showPreview%",
+        "category": "DokuWiki",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "dokuwiki.showPreviewToSide",
+        "title": "%command.showPreviewToSide%",
+        "category": "DokuWiki",
+        "icon": "$(open-preview)"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "dokuwiki.showPreview",
+          "when": "editorLangId == dokuwiki"
+        },
+        {
+          "command": "dokuwiki.showPreviewToSide",
+          "when": "editorLangId == dokuwiki"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "dokuwiki.showPreviewToSide",
+          "when": "editorLangId == dokuwiki",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "dokuwiki.showPreviewToSide",
+        "key": "ctrl+k v",
+        "mac": "cmd+k v",
+        "when": "editorLangId == dokuwiki"
+      },
+      {
+        "command": "dokuwiki.showPreview",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "when": "editorLangId == dokuwiki"
+      }
+    ],
+    "configuration": {
+      "title": "DokuWiki",
+      "properties": {
+        "dokuwiki.preview.debounceMs": {
+          "type": "number",
+          "default": 200,
+          "minimum": 0,
+          "scope": "resource",
+          "description": "%config.preview.debounceMs%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "build:production": "node esbuild.mjs --production",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "pretest:integration": "npm run build && tsc -p tsconfig.integration.json",
+    "test:integration": "vscode-test",
+    "run-in-browser": "npm run build && vscode-test-web --browserType=chromium --extensionDevelopmentPath=. test/fixtures",
+    "package": "vsce package",
+    "vscode:prepublish": "npm run build:production"
+  },
+  "dependencies": {
+    "highlight.js": "^11.12.0"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.95.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/test-web": "^0.0.81",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "mocha": "^12.0.3",
+    "ovsx": "^1.4.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

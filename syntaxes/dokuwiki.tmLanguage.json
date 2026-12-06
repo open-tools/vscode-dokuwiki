@@ -1,0 +1,183 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "DokuWiki",
+  "scopeName": "text.dokuwiki",
+  "patterns": [
+    { "include": "#codeBlock" },
+    { "include": "#rawBlock" },
+    { "include": "#nowiki" },
+    { "include": "#heading" },
+    { "include": "#horizontalRule" },
+    { "include": "#quote" },
+    { "include": "#listItem" },
+    { "include": "#tableDelimiter" },
+    { "include": "#inline" }
+  ],
+  "repository": {
+    "inline": {
+      "patterns": [
+        { "include": "#nowiki" },
+        { "include": "#link" },
+        { "include": "#media" },
+        { "include": "#footnote" },
+        { "include": "#bold" },
+        { "include": "#italic" },
+        { "include": "#underline" },
+        { "include": "#monospace" },
+        { "include": "#deleted" },
+        { "include": "#subSup" },
+        { "include": "#macro" },
+        { "include": "#lineBreak" },
+        { "include": "#url" }
+      ]
+    },
+    "heading": {
+      "match": "^[ \\t]*(={2,})(.+?)(={2,})[ \\t]*$",
+      "name": "markup.heading.dokuwiki",
+      "captures": {
+        "1": { "name": "punctuation.definition.heading.dokuwiki" },
+        "2": { "name": "entity.name.section.dokuwiki" },
+        "3": { "name": "punctuation.definition.heading.dokuwiki" }
+      }
+    },
+    "horizontalRule": {
+      "match": "^[ \\t]*-{4,}[ \\t]*$",
+      "name": "meta.separator.dokuwiki"
+    },
+    "quote": {
+      "match": "^(>+)(.*)$",
+      "captures": {
+        "1": { "name": "punctuation.definition.quote.begin.dokuwiki" },
+        "2": { "name": "markup.quote.dokuwiki", "patterns": [{ "include": "#inline" }] }
+      }
+    },
+    "listItem": {
+      "match": "^( {2,}|\\t+)([*-])(.*)$",
+      "captures": {
+        "2": { "name": "punctuation.definition.list.begin.dokuwiki" },
+        "3": { "patterns": [{ "include": "#inline" }] }
+      }
+    },
+    "tableDelimiter": {
+      "match": "^([\\^|])(.*)$",
+      "name": "meta.table.dokuwiki",
+      "captures": {
+        "1": { "name": "punctuation.separator.table.dokuwiki" },
+        "2": {
+          "patterns": [
+            { "match": "[\\^|]", "name": "punctuation.separator.table.dokuwiki" },
+            { "include": "#inline" }
+          ]
+        }
+      }
+    },
+    "codeBlock": {
+      "begin": "^\\s*(<)(code|file)\\b([^>]*)(>)",
+      "end": "(</)(\\2)(>)",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.tag.dokuwiki" },
+        "2": { "name": "entity.name.tag.dokuwiki" },
+        "3": { "name": "entity.other.attribute-name.dokuwiki" },
+        "4": { "name": "punctuation.definition.tag.dokuwiki" }
+      },
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.tag.dokuwiki" },
+        "2": { "name": "entity.name.tag.dokuwiki" },
+        "3": { "name": "punctuation.definition.tag.dokuwiki" }
+      },
+      "contentName": "markup.raw.block.dokuwiki"
+    },
+    "rawBlock": {
+      "begin": "(<)(html|HTML|php|PHP)(>)",
+      "end": "(</)(\\2)(>)",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.tag.dokuwiki" },
+        "2": { "name": "entity.name.tag.dokuwiki" },
+        "3": { "name": "punctuation.definition.tag.dokuwiki" }
+      },
+      "endCaptures": {
+        "1": { "name": "punctuation.definition.tag.dokuwiki" },
+        "2": { "name": "entity.name.tag.dokuwiki" },
+        "3": { "name": "punctuation.definition.tag.dokuwiki" }
+      },
+      "contentName": "markup.raw.block.dokuwiki"
+    },
+    "nowiki": {
+      "patterns": [
+        {
+          "begin": "<nowiki>",
+          "end": "</nowiki>",
+          "name": "markup.raw.nowiki.dokuwiki"
+        },
+        {
+          "match": "%%.*?%%",
+          "name": "markup.raw.nowiki.dokuwiki"
+        }
+      ]
+    },
+    "link": {
+      "match": "(\\[\\[)([^\\]|]+)(?:(\\|)([^\\]]*))?(\\]\\])",
+      "captures": {
+        "1": { "name": "punctuation.definition.link.dokuwiki" },
+        "2": { "name": "markup.underline.link.dokuwiki" },
+        "3": { "name": "punctuation.separator.dokuwiki" },
+        "4": { "name": "string.other.link.title.dokuwiki" },
+        "5": { "name": "punctuation.definition.link.dokuwiki" }
+      }
+    },
+    "media": {
+      "match": "(\\{\\{)([^}|]+)(?:(\\|)([^}]*))?(\\}\\})",
+      "captures": {
+        "1": { "name": "punctuation.definition.media.dokuwiki" },
+        "2": { "name": "markup.underline.link.image.dokuwiki" },
+        "3": { "name": "punctuation.separator.dokuwiki" },
+        "4": { "name": "string.other.link.description.dokuwiki" },
+        "5": { "name": "punctuation.definition.media.dokuwiki" }
+      }
+    },
+    "footnote": {
+      "begin": "\\(\\(",
+      "end": "\\)\\)",
+      "name": "meta.footnote.dokuwiki",
+      "beginCaptures": { "0": { "name": "punctuation.definition.footnote.dokuwiki" } },
+      "endCaptures": { "0": { "name": "punctuation.definition.footnote.dokuwiki" } },
+      "patterns": [{ "include": "#inline" }]
+    },
+    "bold": {
+      "match": "\\*\\*.+?\\*\\*",
+      "name": "markup.bold.dokuwiki"
+    },
+    "italic": {
+      "match": "(?<!:)//.+?(?<!:)//",
+      "name": "markup.italic.dokuwiki"
+    },
+    "underline": {
+      "match": "__.+?__",
+      "name": "markup.underline.dokuwiki"
+    },
+    "monospace": {
+      "match": "''.+?''",
+      "name": "markup.inline.raw.dokuwiki"
+    },
+    "deleted": {
+      "match": "<del>.*?</del>",
+      "name": "markup.deleted.dokuwiki"
+    },
+    "subSup": {
+      "match": "<(sub|sup)>.*?</\\1>",
+      "name": "markup.other.dokuwiki"
+    },
+    "macro": {
+      "match": "~~[A-Z_]+~~",
+      "name": "keyword.control.macro.dokuwiki"
+    },
+    "lineBreak": {
+      "match": "\\\\\\\\(?=\\s|$)",
+      "name": "constant.character.escape.linebreak.dokuwiki"
+    },
+    "url": {
+      "match": "\\b(?:https?|ftp)://[^\\s\\[\\]<>\"']+",
+      "name": "markup.underline.link.dokuwiki"
+    }
+  }
+}

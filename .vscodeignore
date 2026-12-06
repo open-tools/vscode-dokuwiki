@@ -1,0 +1,11 @@
+**
+!package.json
+!package.nls*.json
+!README.md
+!CHANGELOG.md
+!LICENSE
+!language-configuration.json
+!dist/**
+!media/**
+!syntaxes/**
+!l10n/**

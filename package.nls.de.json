@@ -1,0 +1,7 @@
+{
+  "displayName": "DokuWiki-Sprache & Vorschau",
+  "description": "Syntaxhervorhebung und Live-Vorschau für DokuWiki-Markup",
+  "command.showPreview": "Vorschau öffnen",
+  "command.showPreviewToSide": "Vorschau an der Seite öffnen",
+  "config.preview.debounceMs": "Wartezeit in Millisekunden nach der letzten Änderung, bevor die Vorschau aktualisiert wird."
+}

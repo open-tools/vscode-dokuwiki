@@ -1,0 +1,7 @@
+====== Welcome ======
+
+This is a **sample** page for the //DokuWiki// extension tests.
+
+===== Links =====
+
+See [[wiki:syntax|the syntax page]] or https://www.dokuwiki.org.

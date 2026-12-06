@@ -1,0 +1,7 @@
+{
+  "displayName": "DokuWiki Language & Preview",
+  "description": "Syntax highlighting and live preview for DokuWiki markup",
+  "command.showPreview": "Open Preview",
+  "command.showPreviewToSide": "Open Preview to the Side",
+  "config.preview.debounceMs": "Delay in milliseconds after the last change before the preview is updated."
+}
