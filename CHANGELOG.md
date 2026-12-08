@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.1.1] - 2026-12-08
 
 - Server renderer: clear messages when the wiki's remote API is turned off,
   the API token is not accepted, the setting `remoteuser` or the page's
