@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+- Server renderer: clear messages when the wiki's remote API is turned off,
+  the API token is not accepted, the setting `remoteuser` or the page's
+  rights refuse the request, or the plugin renderapi is missing, instead of
+  a bare HTTP status.
+- The preview's notice links to the fix: the setting in the wiki's
+  configuration, the profile page with the API tokens, the extension manager,
+  the command "DokuWiki: Set Server Token" or the extension's settings.
+
 ## [0.1.0] - 2026-12-06
 
 First preview release.

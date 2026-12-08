@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { openWikiPage } from './navigation';
-import { serverSettings } from './renderers/RemoteRenderer';
-import type { Renderer, RenderResult } from './renderers/Renderer';
+import { RemoteRenderError, serverSettings } from './renderers/RemoteRenderer';
+import type { NoticeAction, Renderer, RenderResult } from './renderers/Renderer';
 import { rendererMode } from './renderers/SelectingRenderer';
 import type { WikiContext } from './WikiContext';
 
@@ -11,7 +11,8 @@ type WebviewMessage =
     | { type: 'openPage'; id: string; section: string }
     | { type: 'openMedia'; id: string }
     | { type: 'revealLine'; line: number }
-    | { type: 'didDoubleClick'; line: number };
+    | { type: 'didDoubleClick'; line: number }
+    | { type: 'noticeAction'; index: number };
 
 /** Settings the webview script reads from the page. */
 export interface PreviewSettings {
@@ -51,6 +52,8 @@ export class PreviewPanel implements vscode.Disposable {
     private updateTimer: ReturnType<typeof setTimeout> | undefined;
     private sequence = 0;
     private disposed = false;
+    /** The links shown with the current notice. */
+    private noticeActions: NoticeAction[] = [];
 
     /**
      * Creates the panel and renders the document once.
@@ -132,16 +135,23 @@ export class PreviewPanel implements vscode.Disposable {
         try {
             result = await this.host.renderer.render(this.document, { webview: this.panel.webview });
         } catch (error) {
-            result = { html: '', notice: error instanceof Error ? error.message : String(error) };
+            result = {
+                html: '',
+                notice: error instanceof Error ? error.message : String(error),
+                noticeActions: error instanceof RemoteRenderError ? error.actions : [],
+            };
         }
         if (this.disposed || sequence !== this.sequence) {
             return;
         }
+        // The webview only gets the labels; a click names the link by its index.
+        this.noticeActions = result.noticeActions ?? [];
         void this.panel.webview.postMessage({
             type: 'update',
             html: result.html,
             sanitize: result.sanitize ?? false,
             notice: result.notice ?? '',
+            noticeActions: this.noticeActions.map((action) => action.label),
         });
     }
 
@@ -169,6 +179,25 @@ export class PreviewPanel implements vscode.Disposable {
             case 'didDoubleClick':
                 void this.showSource(message.line);
                 break;
+            case 'noticeAction':
+                void this.runNoticeAction(message.index);
+                break;
+        }
+    }
+
+    /**
+     * Opens the web page or runs the command of a link shown with the notice.
+     *
+     * @param index The position of the link in the notice's links.
+     */
+    private async runNoticeAction(index: number): Promise<void> {
+        const action = this.noticeActions[index];
+        if (action?.url !== undefined) {
+            if (/^https?:/i.test(action.url)) {
+                await vscode.env.openExternal(vscode.Uri.parse(action.url));
+            }
+        } else if (action?.command !== undefined) {
+            await vscode.commands.executeCommand(action.command, ...(action.arguments ?? []));
         }
     }
 

@@ -65,7 +65,11 @@ export class SelectingRenderer implements Renderer {
                 throw error;
             }
             const result = await this.builtin.render(document, context);
-            return { ...result, notice: vscode.l10n.t('{0} Showing the built-in preview instead.', error.message) };
+            return {
+                ...result,
+                notice: vscode.l10n.t('{0} Showing the built-in preview instead.', error.message),
+                noticeActions: error.actions,
+            };
         }
     }
 }

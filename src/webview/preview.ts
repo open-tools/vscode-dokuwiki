@@ -14,7 +14,7 @@ declare function acquireVsCodeApi(): VsCodeApi;
 
 /** Messages the extension sends to the webview. */
 type ExtensionMessage =
-    | { type: 'update'; html: string; sanitize: boolean; notice: string }
+    | { type: 'update'; html: string; sanitize: boolean; notice: string; noticeActions: string[] }
     | { type: 'scrollToLine'; line: number };
 
 /** Settings the extension puts into the page (see `PreviewSettings`). */
@@ -53,7 +53,10 @@ window.addEventListener('message', (event: MessageEvent<ExtensionMessage>) => {
     const message = event.data;
     if (message.type === 'update' && content) {
         // The built-in renderer escapes all text; server output is sanitised first.
-        content.replaceChildren(...noticeElements(message.notice), ...parseContent(message.html, message.sanitize));
+        content.replaceChildren(
+            ...noticeElements(message.notice, message.noticeActions),
+            ...parseContent(message.html, message.sanitize),
+        );
         if (pendingLine !== undefined) {
             scrollToLine(pendingLine);
             pendingLine = undefined;
@@ -107,15 +110,28 @@ function parseContent(html: string, sanitize: boolean): Node[] {
  * Builds the notice box shown above the content, if any.
  *
  * @param notice The notice text, or `''`.
+ * @param actions The labels of the links shown below the text; a click reports the link's index.
  * @returns The notice element, or nothing.
  */
-function noticeElements(notice: string): Node[] {
+function noticeElements(notice: string, actions: string[] = []): Node[] {
     if (notice === '') {
         return [];
     }
     const element = document.createElement('div');
     element.className = 'dokuwiki-notice';
     element.textContent = notice;
+    if (actions.length > 0) {
+        const links = document.createElement('div');
+        links.className = 'dokuwiki-notice-actions';
+        actions.forEach((label, index) => {
+            const link = document.createElement('a');
+            link.href = '#';
+            link.textContent = label;
+            link.setAttribute('data-notice-action', String(index));
+            links.append(link);
+        });
+        element.append(links);
+    }
     return [element];
 }
 
@@ -248,6 +264,12 @@ document.addEventListener('click', (event) => {
         return;
     }
     event.preventDefault();
+    // only the notice's own links, not ones in the rendered page, which may come from the server
+    const noticeAction = link.closest('.dokuwiki-notice') ? link.getAttribute('data-notice-action') : null;
+    if (noticeAction !== null) {
+        vscode.postMessage({ type: 'noticeAction', index: Number(noticeAction) });
+        return;
+    }
     const href = link.getAttribute('href') ?? '';
     const pageId = link.getAttribute('data-wiki-id');
     const mediaId = link.getAttribute('data-media-id');

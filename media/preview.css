@@ -311,6 +311,13 @@ body.vscode-high-contrast [class^='hljs-'] { color: inherit; }
     font-size: 0.9em;
 }
 
+.dokuwiki .dokuwiki-notice-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4em 1.2em;
+    margin-top: 0.4em;
+}
+
 /* plugin tags are only markers; keep them small */
 .dokuwiki .dokuwiki-placeholder.plugintag {
     font-size: 0.8em;

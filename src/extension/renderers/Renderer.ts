@@ -12,6 +12,20 @@ export interface RenderResult {
     sanitize?: boolean;
     /** A short message shown above the content, for example why a fallback renderer was used. */
     notice?: string;
+    /** Links shown with the notice, for example to the setting that fixes the problem. */
+    noticeActions?: NoticeAction[];
+}
+
+/** A link shown with a notice. Clicking it opens a web page or runs a command. */
+export interface NoticeAction {
+    /** The link text. */
+    label: string;
+    /** The web page to open, with `http` or `https`. */
+    url?: string;
+    /** The command to run, if no URL is given. */
+    command?: string;
+    /** The arguments of the command. */
+    arguments?: unknown[];
 }
 
 /** Environment of one render: the webview the result is shown in. */

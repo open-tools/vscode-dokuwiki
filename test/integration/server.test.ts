@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
-import { RemoteRenderer } from '../../src/extension/renderers/RemoteRenderer';
+import { RemoteRenderer, type RemoteRenderError } from '../../src/extension/renderers/RemoteRenderer';
 import { WikiContext } from '../../src/extension/WikiContext';
 
 /**
@@ -52,7 +52,16 @@ suite('Server renderer', function () {
     test('reports a wrong token', async () => {
         await vscode.workspace.getConfiguration('dokuwiki.server').update('url', url, vscode.ConfigurationTarget.Global);
         const document = await vscode.workspace.openTextDocument({ language: 'dokuwiki', content: 'x' });
-        await assert.rejects(renderer('wrong').render(document, {} as never), /reported an error|HTTP status/);
-        await assert.rejects(renderer(undefined).render(document, {} as never), /No API token/);
+        for (const stored of ['wrong', undefined]) {
+            await assert.rejects(renderer(stored).render(document, {} as never), (error: RemoteRenderError) => {
+                assert.match(error.message, stored ? /did not accept the API token/ : /No API token/);
+                assert.deepStrictEqual(
+                    error.actions.map((action) => action.url ?? action.command),
+                    [new URL('doku.php?do=profile', url).toString(), 'dokuwiki.setServerToken'],
+                );
+                assert.deepStrictEqual(error.actions[1].arguments, [document.uri.toString()]);
+                return true;
+            });
+        }
     });
 });

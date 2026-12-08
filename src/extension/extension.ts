@@ -36,7 +36,9 @@ export function activate(context: vscode.ExtensionContext): void {
             showPreview(previews, uri, vscode.ViewColumn.Beside),
         ),
         vscode.commands.registerCommand('dokuwiki.openPage', (args: OpenPageArgs) => openPageLink(wiki, args)),
-        vscode.commands.registerCommand('dokuwiki.setServerToken', () => setServerToken(context.secrets, previews)),
+        vscode.commands.registerCommand('dokuwiki.setServerToken', (uri?: unknown) =>
+            setServerToken(context.secrets, previews, uri),
+        ),
         vscode.commands.registerCommand('dokuwiki.selectRenderer', () => selectRenderer()),
         context.secrets.onDidChange(() => status.update()),
         vscode.workspace.onDidOpenTextDocument((document) => applyFilePatterns(document)),
@@ -94,9 +96,13 @@ async function openPageLink(wiki: WikiContext, args: OpenPageArgs): Promise<void
  *
  * @param secrets The secret storage.
  * @param previews The preview manager, to re-render open previews.
+ * @param uri The document whose server is meant, as URI or URI string, for example from a link in the
+ *     preview, which has the focus then. Without it, the active editor's document is used.
  */
-async function setServerToken(secrets: vscode.SecretStorage, previews: PreviewManager): Promise<void> {
-    const server = serverSettings(vscode.window.activeTextEditor?.document.uri);
+async function setServerToken(secrets: vscode.SecretStorage, previews: PreviewManager, uri?: unknown): Promise<void> {
+    const document =
+        uri instanceof vscode.Uri ? uri : typeof uri === 'string' ? vscode.Uri.parse(uri) : vscode.window.activeTextEditor?.document.uri;
+    const server = serverSettings(document);
     if (!server) {
         const open = vscode.l10n.t('Open Settings');
         const choice = await vscode.window.showWarningMessage(
