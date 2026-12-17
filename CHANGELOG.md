@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.2] - 2026-12-17
+
+- The extension is no longer marked as a preview on the Marketplace.
+
 ## [0.1.1] - 2026-12-08
 
 - Server renderer: clear messages when the wiki's remote API is turned off,
